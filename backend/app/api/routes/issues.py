@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException, Query, status
 from sqlmodel import func, select
 
 from app.api.deps import CurrentUserDep, RedisDep, SessionDep
-from app.core.redis import invalidate_board_cache
+from app.core.redis import broadcast_board_event
 from app.models.issue import (
     Issue,
     IssueComment,
@@ -75,7 +75,12 @@ async def create_issue(
     session.commit()
     session.refresh(issue)
 
-    await invalidate_board_cache(redis, str(project.id))
+    await broadcast_board_event(
+        redis,
+        str(project.id),
+        "issue_created",
+        {"issue_id": str(issue.id), "identifier": issue.identifier},
+    )
     return issue
 
 
@@ -172,7 +177,12 @@ async def update_issue(
     session.commit()
     session.refresh(issue)
 
-    await invalidate_board_cache(redis, str(issue.project_id))
+    await broadcast_board_event(
+        redis,
+        str(issue.project_id),
+        "issue_updated",
+        {"issue_id": str(issue.id)},
+    )
     return issue
 
 
@@ -198,8 +208,17 @@ async def move_issue(
     session.commit()
     session.refresh(issue)
 
-    # Invalidate Redis board cache immediately
-    await invalidate_board_cache(redis, str(issue.project_id))
+    # Invalidate Redis board cache and broadcast real-time event to all subscribers
+    await broadcast_board_event(
+        redis,
+        str(issue.project_id),
+        "issue_moved",
+        {
+            "issue_id": str(issue.id),
+            "column_id": str(issue.column_id),
+            "position": issue.position,
+        },
+    )
     return issue
 
 
@@ -222,7 +241,12 @@ async def delete_issue(
     session.delete(issue)
     session.commit()
 
-    await invalidate_board_cache(redis, project_id)
+    await broadcast_board_event(
+        redis,
+        project_id,
+        "issue_deleted",
+        {"issue_id": str(issue_id)},
+    )
     return {"message": "Issue deleted successfully"}
 
 
