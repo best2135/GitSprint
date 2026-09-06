@@ -64,7 +64,7 @@ export function IssueDetailModal({
       issueId: issue.id,
       title,
       description,
-      priority,
+      priority: priority.toLowerCase() as IssuePriority,
       column_id: columnId,
       story_points: storyPoints ? Number(storyPoints) : undefined,
       linked_branch_name: linkedBranch || undefined,
@@ -223,14 +223,14 @@ export function IssueDetailModal({
               Priority
             </label>
             <select
-              value={priority}
+              value={priority.toLowerCase()}
               onChange={(e) => setPriority(e.target.value as IssuePriority)}
               className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none"
             >
-              <option value="LOW">Low</option>
-              <option value="MEDIUM">Medium</option>
-              <option value="HIGH">High</option>
-              <option value="URGENT">Urgent</option>
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="urgent">Urgent</option>
             </select>
           </div>
 

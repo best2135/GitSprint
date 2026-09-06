@@ -12,6 +12,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Project, Workspace } from "@/types";
 import { api } from "@/lib/api";
 import { Sidebar } from "@/components/common/Sidebar";
+import { SettingsModal } from "@/components/settings/SettingsModal";
 import { BoardView } from "@/routes/BoardView";
 import { SprintsView } from "@/routes/SprintsView";
 import { LoginView } from "@/routes/LoginView";
@@ -30,6 +31,7 @@ function AppLayout() {
   const navigate = useNavigate();
 
   const [currentProject, setCurrentProject] = useState<Project | null>(null);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   // Fetch workspaces
   const { data: workspaces = [] } = useQuery({
@@ -61,9 +63,10 @@ function AppLayout() {
     async function seedDefaults() {
       if (token && !authLoading && workspaces.length === 0) {
         try {
+          const uniqueSlug = `eng-${Math.random().toString(36).substring(2, 8)}`;
           const ws = await api.post<Workspace>("/workspaces/", {
             name: "Main Engineering",
-            slug: "main-eng",
+            slug: uniqueSlug,
             description: "Core Engineering Workspace",
           });
           const proj = await api.post<Project>("/projects/", {
@@ -117,6 +120,7 @@ function AppLayout() {
           setCurrentProject(p);
           navigate(`/projects/${p.id}/board`);
         }}
+        onOpenSettings={() => setIsSettingsOpen(true)}
       />
 
       <div className="flex flex-1 flex-col overflow-hidden">
@@ -143,6 +147,13 @@ function AppLayout() {
           />
         </Routes>
       </div>
+
+      <SettingsModal
+        open={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        project={currentProject}
+        workspace={currentWorkspace}
+      />
     </div>
   );
 }

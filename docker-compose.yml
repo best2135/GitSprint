@@ -50,8 +50,7 @@ services:
       - FERNET_KEY=${FERNET_KEY:-}
     ports:
       - "8000:8000"
-    volumes:
-      - ./backend:/app
+    command: ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
     depends_on:
       db:
         condition: service_healthy
@@ -87,7 +86,7 @@ services:
       dockerfile: Dockerfile
     container_name: gitsprint-celery-beat
     restart: unless-stopped
-    command: ["celery", "-A", "app.tasks.celery_app", "beat", "--loglevel=info"]
+    command: ["celery", "-A", "app.tasks.celery_app", "beat", "--loglevel=info", "-s", "/tmp/celerybeat-schedule"]
     environment:
       - ENVIRONMENT=development
       - POSTGRES_SERVER=db

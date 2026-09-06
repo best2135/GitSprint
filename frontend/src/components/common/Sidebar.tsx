@@ -16,12 +16,14 @@ interface SidebarProps {
   projects: Project[];
   currentProject: Project | null;
   onSelectProject: (project: Project) => void;
+  onOpenSettings: () => void;
 }
 
 export function Sidebar({
   projects,
   currentProject,
   onSelectProject,
+  onOpenSettings,
 }: SidebarProps) {
   const location = useLocation();
 
@@ -104,6 +106,14 @@ export function Sidebar({
             </Link>
           );
         })}
+
+        <button
+          onClick={onOpenSettings}
+          className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-slate-400 hover:bg-slate-900 hover:text-slate-200 transition-colors"
+        >
+          <Settings className="h-4 w-4 shrink-0 text-slate-400" />
+          <span>Project Settings</span>
+        </button>
       </nav>
 
       {/* GitHub Sync Status Card in Footer */}
@@ -119,7 +129,13 @@ export function Sidebar({
               Two-way sync active
             </p>
           </div>
-          <Settings className="h-3.5 w-3.5 text-slate-500 hover:text-slate-300 cursor-pointer shrink-0" />
+          <button
+            onClick={onOpenSettings}
+            title="Open Project & Webhook Settings"
+            className="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-slate-200 transition-colors shrink-0"
+          >
+            <Settings className="h-3.5 w-3.5 cursor-pointer" />
+          </button>
         </div>
       </div>
     </aside>

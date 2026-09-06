@@ -10,6 +10,7 @@ FROM python:3.11-slim AS runner
 
 WORKDIR /app
 ENV PATH="/app/.venv/bin:$PATH"
+ENV PYTHONPATH="/app"
 ENV PYTHONUNBUFFERED=1
 
 RUN addgroup --system appgroup && adduser --system --group appuser
@@ -17,6 +18,8 @@ RUN addgroup --system appgroup && adduser --system --group appuser
 COPY --from=builder /app/.venv /app/.venv
 COPY alembic.ini ./
 COPY app ./app
+
+RUN chown -R appuser:appgroup /app
 
 USER appuser
 

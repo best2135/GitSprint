@@ -30,8 +30,9 @@ export function NewIssueModal({
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [columnId, setColumnId] = useState("");
-  const [priority, setPriority] = useState<IssuePriority>("MEDIUM");
+  const [priority, setPriority] = useState<IssuePriority>("medium");
   const [storyPoints, setStoryPoints] = useState<number | undefined>(undefined);
+  const [error, setError] = useState<string | null>(null);
 
   const createIssueMutation = useCreateIssue(projectId);
 
@@ -40,8 +41,9 @@ export function NewIssueModal({
       setTitle("");
       setDescription("");
       setColumnId(defaultColumnId || columns[0]?.id || "");
-      setPriority("MEDIUM");
+      setPriority("medium");
       setStoryPoints(undefined);
+      setError(null);
     }
   }, [open, defaultColumnId, columns]);
 
@@ -49,15 +51,19 @@ export function NewIssueModal({
     e.preventDefault();
     if (!title.trim() || !columnId) return;
 
-    await createIssueMutation.mutateAsync({
-      title: title.trim(),
-      description: description.trim() || undefined,
-      column_id: columnId,
-      priority,
-      story_points: storyPoints ? Number(storyPoints) : undefined,
-    });
-
-    onClose();
+    setError(null);
+    try {
+      await createIssueMutation.mutateAsync({
+        title: title.trim(),
+        description: description.trim() || undefined,
+        column_id: columnId,
+        priority: priority.toLowerCase() as IssuePriority,
+        story_points: storyPoints !== undefined ? Number(storyPoints) : undefined,
+      });
+      onClose();
+    } catch (err: any) {
+      setError(err.message || "Failed to create issue. Please verify fields.");
+    }
   };
 
   return (
@@ -119,14 +125,14 @@ export function NewIssueModal({
                 Priority
               </label>
               <select
-                value={priority}
+                value={priority.toLowerCase()}
                 onChange={(e) => setPriority(e.target.value as IssuePriority)}
                 className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none"
               >
-                <option value="LOW">Low</option>
-                <option value="MEDIUM">Medium</option>
-                <option value="HIGH">High</option>
-                <option value="URGENT">Urgent</option>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+                <option value="urgent">Urgent</option>
               </select>
             </div>
 
@@ -147,6 +153,12 @@ export function NewIssueModal({
               />
             </div>
           </div>
+
+          {error && (
+            <div className="rounded-lg bg-rose-950/60 border border-rose-800 p-2.5 text-xs text-rose-300">
+              {error}
+            </div>
+          )}
         </div>
 
         <DialogFooter>

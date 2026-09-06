@@ -37,13 +37,15 @@ export function Badge({
   } else if (variant === "warning") {
     variantStyles = "bg-amber-950/60 text-amber-400 border border-amber-800/50";
   } else if (variant === "priority" && priority) {
-    const priorityMap: Record<IssuePriority, string> = {
+    const pUpper = priority.toUpperCase();
+    const priorityMap: Record<string, string> = {
       LOW: "bg-slate-800 text-slate-400 border border-slate-700",
       MEDIUM: "bg-blue-950/60 text-blue-400 border border-blue-800/50",
       HIGH: "bg-amber-950/60 text-amber-400 border border-amber-800/50",
       URGENT: "bg-rose-950/70 text-rose-400 border border-rose-800/60 animate-pulse",
+      NONE: "bg-slate-850 text-slate-500 border border-slate-750",
     };
-    variantStyles = priorityMap[priority];
+    variantStyles = priorityMap[pUpper] || variantStyles;
   }
 
   return (

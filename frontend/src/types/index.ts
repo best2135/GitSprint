@@ -1,4 +1,14 @@
-export type IssuePriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+export type IssuePriority =
+  | "none"
+  | "low"
+  | "medium"
+  | "high"
+  | "urgent"
+  | "NONE"
+  | "LOW"
+  | "MEDIUM"
+  | "HIGH"
+  | "URGENT";
 
 export interface User {
   id: string;

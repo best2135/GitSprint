@@ -42,7 +42,8 @@ export function BoardView({ currentProjectId }: BoardViewProps) {
             issue.description.toLowerCase().includes(searchQuery.toLowerCase()));
 
         const matchesPriority =
-          priorityFilter === "ALL" || issue.priority === priorityFilter;
+          priorityFilter === "ALL" ||
+          issue.priority?.toLowerCase() === priorityFilter.toLowerCase();
 
         return matchesSearch && matchesPriority;
       }),
