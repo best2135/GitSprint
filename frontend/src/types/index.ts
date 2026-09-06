@@ -1,0 +1,107 @@
+export type IssuePriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+
+export interface User {
+  id: string;
+  email: string;
+  full_name?: string;
+  is_active: boolean;
+  is_superuser: boolean;
+  github_username?: string;
+}
+
+export interface Workspace {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  owner_id: string;
+  created_at: string;
+}
+
+export interface Project {
+  id: string;
+  name: string;
+  key: string;
+  description?: string;
+  workspace_id: string;
+  github_repo_full_name?: string;
+  created_at: string;
+}
+
+export interface WorkflowColumn {
+  id: string;
+  name: string;
+  color?: string;
+  position: number;
+  wip_limit?: number;
+  is_done_column: boolean;
+  project_id: string;
+}
+
+export interface IssueSubtask {
+  id: string;
+  issue_id: string;
+  title: string;
+  is_completed: boolean;
+  position: number;
+}
+
+export interface IssueComment {
+  id: string;
+  issue_id: string;
+  user_id: string;
+  content: string;
+  created_at: string;
+}
+
+export interface Issue {
+  id: string;
+  identifier: string;
+  title: string;
+  description?: string;
+  priority: IssuePriority;
+  story_points?: number;
+  position: number;
+  project_id: string;
+  column_id: string;
+  sprint_id?: string;
+  epic_id?: string;
+  assignee_id?: string;
+  reporter_id: string;
+  github_issue_number?: number;
+  linked_branch_name?: string;
+  created_at: string;
+  updated_at: string;
+  subtasks?: IssueSubtask[];
+}
+
+export interface Sprint {
+  id: string;
+  project_id: string;
+  name: string;
+  goal?: string;
+  start_date?: string;
+  end_date?: string;
+  is_active: boolean;
+  is_completed: boolean;
+  created_at: string;
+}
+
+export interface SprintSnapshot {
+  id: string;
+  sprint_id: string;
+  snapshot_date: string;
+  total_points: number;
+  remaining_points: number;
+  completed_points: number;
+}
+
+export interface BoardColumnData {
+  column: WorkflowColumn;
+  issues: Issue[];
+}
+
+export interface BoardData {
+  project: Project;
+  columns: BoardColumnData[];
+}
