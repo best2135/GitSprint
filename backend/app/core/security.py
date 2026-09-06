@@ -57,7 +57,10 @@ _fallback_fernet_key: bytes | None = None
 def _get_fernet() -> Fernet:
     global _fallback_fernet_key
     if settings.FERNET_KEY:
-        return Fernet(settings.FERNET_KEY.encode())
+        try:
+            return Fernet(settings.FERNET_KEY.encode())
+        except Exception:
+            pass
     if _fallback_fernet_key is None:
         _fallback_fernet_key = Fernet.generate_key()
     return Fernet(_fallback_fernet_key)
