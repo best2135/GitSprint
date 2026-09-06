@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
 
     # Symmetric encryption key for storing 32-byte Fernet keys
-    FERNET_KEY: str = "wU6Qk70t8a60rQ116GzP36hPqP2w3k4l5m6n7o8p9qA="
+    FERNET_KEY: str = ""
 
     # Superuser initialization
     FIRST_SUPERUSER: str = "admin@gitsprint.dev"
