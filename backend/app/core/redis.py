@@ -58,3 +58,23 @@ async def set_cached_board(
 
 async def invalidate_board_cache(redis: RedisClient, project_id: str) -> None:
     await redis.delete(BOARD_CACHE_KEY.format(project_id=project_id))
+
+
+EVENT_CHANNEL_KEY = "gitsprint:events:{project_id}"
+
+
+async def broadcast_board_event(
+    redis: RedisClient,
+    project_id: str,
+    event_type: str = "board_update",
+    data: dict[str, Any] | None = None,
+) -> None:
+    """Publish a real-time event for SSE subscribers and invalidate board cache."""
+    await invalidate_board_cache(redis, project_id)
+    try:
+        channel = EVENT_CHANNEL_KEY.format(project_id=project_id)
+        payload = json.dumps({"event": event_type, "data": data or {}})
+        await redis.publish(channel, payload)
+    except Exception:
+        # Graceful fallback when Redis pub/sub is unavailable or in offline tests
+        pass

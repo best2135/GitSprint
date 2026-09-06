@@ -7,6 +7,7 @@ from app.api.routes import (
     issues,
     projects,
     sprints,
+    sse,
     users,
     webhooks,
     workspaces,
@@ -22,3 +23,4 @@ api_router.include_router(issues.router, prefix="/issues", tags=["issues"])
 api_router.include_router(sprints.router, prefix="/sprints", tags=["sprints"])
 api_router.include_router(epics.router, prefix="/epics", tags=["epics"])
 api_router.include_router(webhooks.router, prefix="/webhooks", tags=["webhooks"])
+api_router.include_router(sse.router, prefix="/sse", tags=["sse"])
