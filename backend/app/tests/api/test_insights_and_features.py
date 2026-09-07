@@ -208,9 +208,7 @@ def test_commits_features_and_insights_lifecycle(
     assert contributors[0]["commits_count"] == 2
 
     # 7. Test POST /projects/{id}/commits/sync
-    with patch(
-        "app.tasks.commit_scanner.scan_project_commits.delay"
-    ) as mock_scan:
+    with patch("app.tasks.commit_scanner.scan_project_commits.delay") as mock_scan:
         mock_scan.return_value.id = "fake-task-123"
         sync_res = client.post(
             f"{settings.API_V1_STR}/projects/{proj_id}/commits/sync",
