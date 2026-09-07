@@ -15,6 +15,9 @@ import { Sidebar } from "@/components/common/Sidebar";
 import { SettingsModal } from "@/components/settings/SettingsModal";
 import { BoardView } from "@/routes/BoardView";
 import { SprintsView } from "@/routes/SprintsView";
+import { FeaturesView } from "@/routes/FeaturesView";
+import { InsightsView } from "@/routes/InsightsView";
+import { CommitsView } from "@/routes/CommitsView";
 import { LoginView } from "@/routes/LoginView";
 
 const queryClient = new QueryClient({
@@ -132,6 +135,18 @@ function AppLayout() {
           <Route
             path="/projects/:projectId/sprints"
             element={<SprintsView currentProjectId={currentProject?.id} />}
+          />
+          <Route
+            path="/projects/:projectId/features"
+            element={<FeaturesView currentProjectId={currentProject?.id} />}
+          />
+          <Route
+            path="/projects/:projectId/insights"
+            element={<InsightsView currentProjectId={currentProject?.id} />}
+          />
+          <Route
+            path="/projects/:projectId/commits"
+            element={<CommitsView currentProjectId={currentProject?.id} />}
           />
           <Route
             path="*"

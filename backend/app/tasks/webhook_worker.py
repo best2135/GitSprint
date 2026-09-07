@@ -9,10 +9,15 @@ from sqlmodel import Session, col, select
 from app.core.config import settings
 from app.core.db import engine
 from app.models.column import ColumnCategory, WorkflowColumn
+from app.models.commit import CommitFileChange, GitCommit
 from app.models.issue import Issue
 from app.models.project import Project
 from app.models.sprint import Sprint, SprintStatus
 from app.tasks.celery_app import celery_app
+from app.tasks.commit_scanner import (
+    cluster_commits_into_features,
+    parse_conventional_commit,
+)
 
 # Regex pattern matching project ticket identifiers like SPRINT-42 or PRJ-101
 IDENTIFIER_PATTERN = re.compile(r"\b([A-Z]{2,10}-\d+)\b", re.IGNORECASE)
@@ -231,6 +236,126 @@ def process_github_webhook(
                         matched_issue.closed_at = None
                         session.add(matched_issue)
                         affected_issues.append(matched_issue)
+
+        # --- Handle Push Events (Commit Scanning & Feature Ingestion) ---
+        elif event_type == "push":
+            commits_list = payload.get("commits", [])
+            if not commits_list and payload.get("head_commit"):
+                commits_list = [payload.get("head_commit")]
+
+            new_commits_count = 0
+            for item in commits_list:
+                sha = item.get("id") or item.get("sha")
+                if not sha:
+                    continue
+
+                existing_commit = session.exec(
+                    select(GitCommit).where(
+                        GitCommit.project_id == project.id,
+                        GitCommit.sha == sha,
+                    )
+                ).first()
+
+                if existing_commit:
+                    continue
+
+                message = item.get("message", "")
+                author_info = item.get("author", {})
+                author_name = (
+                    author_info.get("name") or author_info.get("username") or "Unknown"
+                )
+                author_email = author_info.get("email") or "unknown@github.com"
+                html_url = item.get("url") or ""
+                date_str = item.get("timestamp")
+                committed_at = (
+                    datetime.fromisoformat(date_str.replace("Z", "+00:00"))
+                    if date_str
+                    else datetime.now(UTC)
+                )
+
+                c_type, c_scope, _ = parse_conventional_commit(message)
+
+                added_files = item.get("added", [])
+                modified_files = item.get("modified", [])
+                removed_files = item.get("removed", [])
+                total_files_count = (
+                    len(added_files) + len(modified_files) + len(removed_files)
+                )
+
+                git_commit = GitCommit(
+                    sha=sha,
+                    message=message,
+                    author_name=author_name,
+                    author_email=author_email,
+                    author_avatar_url=None,
+                    committed_at=committed_at,
+                    conventional_type=c_type,
+                    conventional_scope=c_scope,
+                    html_url=html_url,
+                    files_changed_count=total_files_count,
+                    project_id=project.id,
+                )
+                session.add(git_commit)
+                session.commit()
+                session.refresh(git_commit)
+                new_commits_count += 1
+
+                for fname in added_files:
+                    session.add(
+                        CommitFileChange(
+                            filename=fname,
+                            status="added",
+                            additions=0,
+                            deletions=0,
+                            changes=0,
+                            commit_id=git_commit.id,
+                            project_id=project.id,
+                        )
+                    )
+                for fname in modified_files:
+                    session.add(
+                        CommitFileChange(
+                            filename=fname,
+                            status="modified",
+                            additions=0,
+                            deletions=0,
+                            changes=0,
+                            commit_id=git_commit.id,
+                            project_id=project.id,
+                        )
+                    )
+                for fname in removed_files:
+                    session.add(
+                        CommitFileChange(
+                            filename=fname,
+                            status="removed",
+                            additions=0,
+                            deletions=0,
+                            changes=0,
+                            commit_id=git_commit.id,
+                            project_id=project.id,
+                        )
+                    )
+                session.commit()
+
+            if new_commits_count > 0:
+                cluster_commits_into_features(session, project.id)
+                try:
+                    r = redis.Redis.from_url(settings.REDIS_URL, decode_responses=True)
+                    r.delete(f"gitsprint:cache:project:{project.id}:insights")
+                    r.delete(f"gitsprint:cache:project:{project.id}:features")
+                    r.delete(f"gitsprint:cache:project:{project.id}:commits")
+                except Exception:
+                    pass
+
+                _publish_live_event(
+                    project_id=str(project.id),
+                    event_type="commits_synced",
+                    data={
+                        "synced_commits": new_commits_count,
+                        "ref": payload.get("ref"),
+                    },
+                )
 
         session.commit()
 

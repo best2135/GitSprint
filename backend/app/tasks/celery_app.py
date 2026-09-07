@@ -11,6 +11,7 @@ celery_app = Celery(
         "app.tasks.webhook_worker",
         "app.tasks.outbox_worker",
         "app.tasks.burndown_worker",
+        "app.tasks.commit_scanner",
     ],
 )
 
@@ -25,6 +26,7 @@ celery_app.conf.update(
         "app.tasks.webhook_worker.*": {"queue": "webhooks"},
         "app.tasks.outbox_worker.*": {"queue": "outbox"},
         "app.tasks.burndown_worker.*": {"queue": "analytics"},
+        "app.tasks.commit_scanner.*": {"queue": "analytics"},
     },
     beat_schedule={
         "snapshot-active-sprints-hourly": {
