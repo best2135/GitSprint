@@ -6,6 +6,9 @@ import {
   Settings,
   Layers,
   Sparkles,
+  Boxes,
+  Activity,
+  GitCommit,
 } from "lucide-react";
 import { Project, Workspace } from "@/types";
 import { cn } from "@/lib/utils";
@@ -37,6 +40,21 @@ export function Sidebar({
       name: "Sprints & Burndown",
       path: currentProject ? `/projects/${currentProject.id}/sprints` : "#",
       icon: TrendingUp,
+    },
+    {
+      name: "Features & Releases",
+      path: currentProject ? `/projects/${currentProject.id}/features` : "#",
+      icon: Boxes,
+    },
+    {
+      name: "Repo Insights",
+      path: currentProject ? `/projects/${currentProject.id}/insights` : "#",
+      icon: Activity,
+    },
+    {
+      name: "Commits Explorer",
+      path: currentProject ? `/projects/${currentProject.id}/commits` : "#",
+      icon: GitCommit,
     },
   ];
 

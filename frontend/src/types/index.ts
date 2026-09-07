@@ -115,3 +115,84 @@ export interface BoardData {
   project: Project;
   columns: BoardColumnData[];
 }
+
+export interface GitCommit {
+  id: string;
+  sha: string;
+  message: string;
+  author_name: string;
+  author_email: string;
+  author_avatar_url?: string;
+  committed_at: string;
+  additions: number;
+  deletions: number;
+  total_changes: number;
+  files_changed_count: number;
+  conventional_type?: string;
+  conventional_scope?: string;
+  html_url: string;
+  project_id: string;
+  feature_id?: string;
+  created_at: string;
+}
+
+export interface FeatureContributor {
+  name: string;
+  email: string;
+  avatar_url?: string;
+}
+
+export interface ProjectFeature {
+  id: string;
+  title: string;
+  category: string;
+  scope?: string;
+  description?: string;
+  status: string;
+  first_commit_at: string;
+  last_commit_at: string;
+  total_commits: number;
+  total_additions: number;
+  total_deletions: number;
+  contributors_json: string;
+  project_id: string;
+  created_at: string;
+  updated_at: string;
+  commits?: GitCommit[];
+}
+
+export interface CommitVelocityPoint {
+  date: string;
+  commits: number;
+  additions: number;
+  deletions: number;
+}
+
+export interface CodeHotspot {
+  filename: string;
+  changes_count: number;
+  additions: number;
+  deletions: number;
+}
+
+export interface ContributorStat {
+  name: string;
+  email: string;
+  avatar_url?: string;
+  commits_count: number;
+  additions: number;
+  deletions: number;
+  first_seen: string;
+  last_seen: string;
+}
+
+export interface RepoInsightsSummary {
+  total_commits: number;
+  total_features: number;
+  total_additions: number;
+  total_deletions: number;
+  active_contributors_count: number;
+  velocity: CommitVelocityPoint[];
+  hotspots: CodeHotspot[];
+  contributors: ContributorStat[];
+}
